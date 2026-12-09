@@ -1,0 +1,869 @@
+/*CSS head*/
+:root {
+  --verde-principal: #1B4332;
+  --verde-secundario: #2D6A4F;
+  --fondo: #F7F8F6;
+  --texto: #1C2321;
+  --borde: #D9DDD9;
+  --retraso: #d6ce86;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--fondo);
+  color: var(--texto);
+}
+
+/*header fijo, body sin scroll propio*/
+html, body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+header {
+  flex-shrink: 0;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/*CSS head*/
+header {
+  background-color: var(--verde-principal);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 64px;
+}
+
+.logo {
+  color: #FFFFFF;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+nav ul {
+  display: flex;
+  list-style: none;
+  gap: 8px;
+}
+
+nav a {
+  color: #E4E9E6;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease;
+}
+
+nav a:hover {
+  background-color: var(--verde-secundario);
+  color: #FFFFFF;
+}
+
+/*CSS Main */
+
+main {
+    padding: 48px 32px;
+  }
+  
+  .bienvenida h1 {
+    font-size: 1.75rem;
+    margin-bottom: 4px;
+  }
+  
+  .bienvenida p {
+    color: #5B6560;
+    margin-bottom: 32px;
+  }
+  
+  .tarjetas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  
+  .tarjeta {
+    background-color: #FFFFFF;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 24px;
+  }
+  
+  .tarjeta h2 {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #5B6560;
+    margin-bottom: 12px;
+  }
+  
+  .tarjeta .numero {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--verde-principal);
+  }
+
+/*CSS contadores*/
+
+.lista-contadores {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+    max-width: 480px;
+  }
+  
+  .contador {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 16px 20px;
+  }
+  
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--verde-principal);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  
+  .contador .info h2 {
+    font-size: 1rem;
+    margin-bottom: 2px;
+  }
+  
+  .oculta {
+    display: none;
+  }
+
+  /*CSS detalle contador*/
+  .contador {
+    cursor: pointer;
+  }
+  
+  .volver {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: var(--verde-principal);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  
+  .cliente-nombre {
+    font-weight: 600;
+  }
+
+  /*Formulario nuevo contador*/
+  .encabezado-contadores {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 34px;
+    margin-bottom: 24px;
+  }
+  
+  .btn-agregar {
+    background-color: var(--verde-principal);
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 28px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  
+  .btn-agregar:hover {
+    background-color: var(--verde-secundario);
+  }
+  
+  .formulario {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 16px;
+    max-width: 580px;
+  }
+  
+  .formulario input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+  
+  .btn-guardar {
+    background-color: var(--verde-principal);
+    color: #FFFFFF;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .btn-cancelar {
+    background-color: transparent;
+    color: #5B6560;
+    border: 1px solid var(--borde);
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .formulario.oculta {
+    display: none;
+  }
+
+  /* Botón de edición y eliminación de contador */
+
+  .btn-editar {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #5B6560;
+    font-size: 1.00rem;
+    cursor: pointer; 
+    padding: 6px 10px;
+    border-radius: 4px;
+  }
+  
+  .btn-editar:hover {
+    background-color: var(--fondo);
+    color: var(--verde-principal);
+  }
+  
+  .btn-eliminar {
+    background-color: #C0392B;
+    color: #FFFFFF;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .btn-eliminar:hover {
+    background-color: #A93226;
+  }
+  
+  .btn-eliminar.oculta {
+    display: none;
+  }
+
+  /*Advertencia de eliminar contador*/
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  
+  .modal-overlay.oculta {
+    display: none;
+  }
+  
+  .modal-caja {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    padding: 28px;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+  
+  .modal-caja p {
+    font-size: 1rem;
+    margin-bottom: 20px;
+    color: var(--texto);
+  }
+  
+  .modal-botones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /*Panel de clientes*/
+  .lista-contadores {
+    flex: 0 0 480px;
+  }
+  
+  .panel-clientes {
+    flex: 1;
+    background-color: #FFFFFF;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 24px;
+    min-height: 200px;
+  }
+  
+  .panel-clientes.oculta {
+    display: none;
+  }
+  
+  .panel-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .btn-agregar-cliente {
+    background-color: var(--verde-principal);
+    color: #FFFFFF;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  
+  .btn-agregar-cliente:hover {
+    background-color: var(--verde-secundario);
+  }
+  
+  .formulario-cliente {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 20px;
+    max-width: 360px;
+  }
+  
+  .formulario-cliente.oculta {
+    display: none;
+  }
+  
+  .formulario-cliente input {
+    padding: 8px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+  
+  .formulario-cliente-botones {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .lista-clientes-panel {
+    list-style: none;
+  }
+  
+  .cliente-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .cliente-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cliente-dato {
+    color: #5B6560;
+    font-size: 0.85rem;
+  }
+  
+  .cliente-item:hover {
+    background-color: var(--fondo);
+  }
+  
+  .sin-clientes {
+    color: #5B6560;
+    font-size: 0.9rem;
+  }
+
+  /*Botón de editar cliente*/
+  .cliente-item {
+    position: relative;
+    padding-right: 90px;
+  }
+  
+  .cliente-item .btn-editar {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /*Diseño de texto de formulario de edición de cliente*/
+
+  .campo-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .campo-formulario span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texto);
+  }
+
+/*Columnas independientes para scrollear*/
+
+#contadores.pagina {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.contadores-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.lista-contadores {
+  overflow-y: auto;
+}
+
+.panel-clientes {
+  overflow-y: auto;
+}
+
+#contadores.pagina.oculta {
+  display: none;
+}
+
+/*Apartado de años*/
+.lista-anios {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anio-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 10px 20px;
+}
+
+.anio-item .info h2 {
+  font-size: 1rem;
+}
+
+.anio-acciones {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.selector-anio {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 24px;
+  max-width: 480px;
+}
+
+.selector-anio .campo-formulario {
+  flex: 1;
+}
+
+.selector-anio select {
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.selector-anio-botones {
+  display: flex;
+  gap: 10px;
+}
+
+.selector-anio.oculta {
+  display: none;
+}
+
+/*Cuadrícula de cada año*/
+.anios-layout {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+.lista-anios {
+  flex: 0 0 220px;
+  overflow-y: auto;
+}
+
+.anio-item {
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.anio-item.seleccionado {
+  border-color: var(--verde-principal);
+  background-color: #EEF3EF;
+}
+
+.panel-anio {
+  flex: 1;
+  min-width: 0;
+  background-color: #FFFFFF;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 24px;
+  overflow: auto;
+}
+
+.tabla-anio {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabla-anio th,
+.tabla-anio td {
+  border: 1px solid var(--borde);
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.tabla-anio thead th {
+  background-color: var(--verde-principal);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.tabla-anio .mes {
+  background-color: var(--fondo);
+  text-align: left;
+  font-weight: 600;
+  width: 130px;
+}
+
+/*Diseño de cuadrícula*/
+
+.tabla-anio {
+  table-layout: fixed;
+}
+
+.tabla-anio thead th:first-child {
+  width: 130px;
+}
+
+.celda {
+  height: 84px;
+  padding: 8px;
+  vertical-align: middle;
+}
+
+.celda-botones {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-celda {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  background-color: #FFFFFF;
+  color: #5B6560;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-celda:hover {
+  background-color: var(--fondo);
+}
+
+.btn-celda.activo {
+  background-color: var(--verde-principal);
+  border-color: var(--verde-principal);
+  color: #FFFFFF;
+}
+
+.celda-resumen {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.celda-na {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--fondo);
+  border-radius: 4px;
+  padding: 8px;
+  color: #5B6560;
+  font-size: 0.85rem;
+}
+
+.modal-caja h2 {
+  font-size: 1.05rem;
+  margin-bottom: 16px;
+}
+
+.modal-caja .campo-formulario {
+  margin-bottom: 14px;
+}
+
+.modal-caja input,
+.modal-caja select {
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+#modal-detalle-pago .btn-eliminar {
+  margin-right: auto;
+}
+
+#detalle.pagina {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#detalle.pagina.oculta {
+  display: none;
+}
+
+#detalle .volver {
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+#detalle-contenido {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#detalle-contenido > .encabezado-contadores,
+#detalle-contenido > .selector-anio {
+  flex-shrink: 0;
+}
+
+/*Botón exportar a Excel*/
+.btn-exportar {
+  background-color: #FFFFFF;
+  color: var(--verde-principal);
+  border: 1px solid var(--verde-principal);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-exportar:hover {
+  background-color: var(--verde-principal);
+  color: #FFFFFF;
+}
+
+/*Campo oculto dentro de formularios*/
+.campo-formulario.oculta {
+  display: none;
+}
+
+/*Inicio: recuadros de pagos*/
+#inicio.pagina {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#inicio.pagina.oculta {
+  display: none;
+}
+
+#inicio .bienvenida {
+  flex-shrink: 0;
+}
+
+.inicio-columnas {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.caja-pagos {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: #FFFFFF;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 24px;
+}
+
+.caja-pagos.pendientes {
+  border-top: 4px solid var(--retraso);
+}
+
+.caja-pagos.pagados {
+  border-top: 4px solid var(--verde-secundario);
+}
+
+.caja-encabezado {
+  flex-shrink: 0;
+  margin-bottom: 16px;
+}
+
+.caja-encabezado h2 {
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+}
+
+.buscador {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.caja-lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/*Inicio: tarjetas de cada cliente*/
+.grupo-pago {
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.grupo-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.grupo-nombre {
+  font-weight: 600;
+}
+
+.grupo-total {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--verde-principal);
+}
+
+.grupo-items {
+  list-style: none;
+}
+
+.pago-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.pago-item + .pago-item {
+  border-top: 1px dashed var(--borde);
+}
+
+.pago-servicio {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pago-detalle {
+  font-size: 0.8rem;
+  color: #5B6560;
+  margin-top: 2px;
+}
+
+.pago-estado {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background-color: var(--fondo);
+  color: #5B6560;
+  text-align: right;
+}
+
+.pago-estado.retraso {
+  background-color: var(--retraso);
+  color: var(--texto);
+}
+
+.pago-estado.pagado {
+  background-color: #E3F0E8;
+  color: var(--verde-principal);
+}

@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Despacho Contable Vázquez Cano</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+
+<body>
+  <header>
+    <div class="logo">Despacho Contable Vázquez Cano</div>
+    <nav>
+      <ul>
+        <li><a href="#" onclick="mostrarPagina('inicio')">Inicio</a></li>
+        <li><a href="#" onclick="volverAContadores()">Contadores</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+
+    <section id="inicio" class="pagina">
+      <div class="bienvenida">
+        <h1>Bienvenida de nuevo, Ana Bertha</h1>
+        <p>Resumen general del sistema</p>
+      </div>
+
+      <div class="inicio-columnas">
+        <div class="caja-pagos pendientes">
+          <div class="caja-encabezado">
+            <h2>Cliente(s) con pago(s) pendiente(s)</h2>
+            <input type="text" id="buscar-pendientes" class="buscador" placeholder="Buscar cliente..." oninput="renderizarInicio()">
+          </div>
+          <div id="lista-pendientes" class="caja-lista">
+            <p class="sin-clientes">Aún no hay información.</p>
+          </div>
+        </div>
+
+        <div class="caja-pagos pagados">
+          <div class="caja-encabezado">
+            <h2>Cliente(s) con pago(s) realizado(s)</h2>
+            <input type="text" id="buscar-pagados" class="buscador" placeholder="Buscar cliente..." oninput="renderizarInicio()">
+          </div>
+          <div id="lista-pagados" class="caja-lista">
+            <p class="sin-clientes">Aún no hay información.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contadores" class="pagina oculta">
+      <div class="encabezado-contadores">
+        <div>
+          <h1>Contadores</h1>
+          <p>Equipo de trabajo del despacho contable Vázquez Cano</p>
+        </div>
+        <button class="btn-agregar" onclick="mostrarFormulario()">+ Agregar contador</button>
+      </div>
+      
+      <div id="formulario-contador" class="formulario oculta">
+        <input type="text" id="input-nombre-contador" placeholder="Nombre completo del contador">
+        <button class="btn-guardar" onclick="guardarContador()">Guardar</button>
+        <button class="btn-cancelar" onclick="ocultarFormulario()">Cancelar</button>
+        <button class="btn-eliminar oculta" id="btn-eliminar-contador" onclick="eliminarContador()">Eliminar</button>
+      </div>
+
+      <div class="contadores-layout">
+        <ul class="lista-contadores" id="lista-contadores"></ul>
+      
+        <div id="panel-clientes" class="panel-clientes oculta">
+          <!-- Aquí JavaScript va a construir el contenido del contador seleccionado -->
+        </div>
+      </div>
+    </section>
+
+    <section id="detalle" class="pagina oculta">
+      <a href="#" class="volver" onclick="mostrarPagina('contadores')">← Volver a Contadores</a>
+      <div id="detalle-contenido">
+        <!-- Aquí JavaScript va a insertar la info del contador que elijan -->
+      </div>
+    </section>
+  </main>
+      <div id="modal-confirmacion" class="modal-overlay oculta">
+        <div class="modal-caja">
+          <p id="modal-mensaje">¿Está seguro?</p>
+          <div class="modal-botones">
+            <button class="btn-cancelar" onclick="cerrarConfirmacion()">Cancelar</button>
+            <button class="btn-eliminar" onclick="ejecutarConfirmacion()">Eliminar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-detalle-pago" class="modal-overlay oculta">
+        <div class="modal-caja">
+          <h2 id="detalle-pago-titulo">Detalle del pago</h2>
+      
+          <label class="campo-formulario">
+            <span>Cantidad</span>
+            <input type="number" id="input-monto" min="0" step="0.01">
+          </label>
+          <label class="campo-formulario">
+            <span>Fecha límite de pago</span>
+            <input type="date" id="input-fecha-limite">
+          </label>
+          <label class="campo-formulario">
+            <span>Tipo</span>
+            <select id="select-tipo">
+              <option value="">Seleccionar</option>
+              <option value="Normal">Normal</option>
+              <option value="Complementaria">Complementaria</option>
+            </select>
+          </label>
+          <label id="campo-fecha-pago" class="campo-formulario oculta">
+            <span>Fecha en que se pagó</span>
+            <input type="date" id="input-fecha-pago">
+          </label>
+      
+          <div class="modal-botones">
+            <button class="btn-eliminar" onclick="limpiarDetalleCelda()">Borrar datos</button>
+            <button class="btn-cancelar" onclick="cerrarDetalleCelda()">Cancelar</button>
+            <button class="btn-guardar" onclick="guardarDetalleCelda()">Guardar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-aviso" class="modal-overlay oculta">
+        <div class="modal-caja">
+          <p id="aviso-mensaje">Aviso</p>
+          <div class="modal-botones">
+            <button class="btn-guardar" onclick="cerrarAviso()">Entendido</button>
+          </div>
+        </div>
+      </div>
+  <script>
+    const contadores = [];
+    const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const COLUMNAS_IMPUESTOS = ['IMSS / Infonavit', 'ISN', 'ISR', 'IVA'];
+
+    //Función agregar contador
+    let contadorEditandoId = null;
+
+    function mostrarFormulario() {
+      contadorEditandoId = null;
+      document.getElementById('input-nombre-contador').value = '';
+      document.getElementById('btn-eliminar-contador').classList.add('oculta');
+      document.getElementById('formulario-contador').classList.remove('oculta');
+    }
+
+    function mostrarFormularioEdicion(id) {
+      const contador = contadores.find(function (c) {
+        return c.id === id;
+      });
+
+      contadorEditandoId = id;
+      document.getElementById('input-nombre-contador').value = contador.nombre;
+      document.getElementById('btn-eliminar-contador').classList.remove('oculta');
+      document.getElementById('formulario-contador').classList.remove('oculta');
+    }
+
+    function ocultarFormulario() {
+      document.getElementById('formulario-contador').classList.add('oculta');
+      document.getElementById('input-nombre-contador').value = '';
+      contadorEditandoId = null;
+    }
+
+    function obtenerIniciales(nombreCompleto) {
+      const palabras = nombreCompleto.trim().split(' ');
+      const primera = palabras[0][0];
+      const ultima = palabras[palabras.length - 1][0];
+      return (primera + ultima).toUpperCase();
+    }
+
+    function guardarContador() {
+      const input = document.getElementById('input-nombre-contador');
+      const nombre = input.value.trim();
+
+      if (nombre === '') {
+        mostrarAviso('Escribe un nombre antes de guardar.', 'input-nombre-contador');
+        return;
+      }
+
+      if (contadorEditandoId === null) {
+        const nuevoContador = {
+          id: 'c' + Date.now(),
+          nombre: nombre,
+          ultimaConexion: '',
+          descripcion: '',
+          clientes: []
+        };
+        contadores.push(nuevoContador);
+      } else {
+        const contador = contadores.find(function (c) {
+          return c.id === contadorEditandoId;
+        });
+        contador.nombre = nombre;
+      }
+
+      renderizarContadores();
+      ocultarFormulario();
+    }
+
+    let accionConfirmada = null;
+
+    function mostrarConfirmacion(mensaje, accion) {
+      document.getElementById('modal-mensaje').textContent = mensaje;
+      accionConfirmada = accion;
+      document.getElementById('modal-confirmacion').classList.remove('oculta');
+    }
+
+    function cerrarConfirmacion() {
+      document.getElementById('modal-confirmacion').classList.add('oculta');
+      accionConfirmada = null;
+    }
+
+    function ejecutarConfirmacion() {
+      if (accionConfirmada !== null) {
+        accionConfirmada();
+      }
+      cerrarConfirmacion();
+    }
+
+    let campoAlCerrarAviso = null;
+
+    function mostrarAviso(mensaje, idCampo) {
+      document.getElementById('aviso-mensaje').textContent = mensaje;
+      campoAlCerrarAviso = idCampo || null;
+      document.getElementById('modal-aviso').classList.remove('oculta');
+    }
+
+    function cerrarAviso() {
+      document.getElementById('modal-aviso').classList.add('oculta');
+
+      if (campoAlCerrarAviso !== null) {
+        document.getElementById(campoAlCerrarAviso).focus();
+        campoAlCerrarAviso = null;
+      }
+    }
+
+    function eliminarContador() {
+      mostrarConfirmacion('¿Está seguro de eliminar a este contador?', function () {
+        const indice = contadores.findIndex(function (c) {
+          return c.id === contadorEditandoId;
+        });
+
+        contadores.splice(indice, 1);
+
+        renderizarContadores();
+        ocultarFormulario();
+      });
+    }
+
+    function renderizarContadores() {
+      const lista = document.getElementById('lista-contadores');
+      lista.innerHTML = '';
+
+      contadores.forEach(function (contador) {
+        const iniciales = obtenerIniciales(contador.nombre);
+
+        lista.innerHTML += `
+          <li class="contador" onclick="seleccionarContador('${contador.id}')">
+            <div class="avatar">${iniciales}</div>
+            <div class="info">
+              <h2>${contador.nombre}</h2>
+            </div>
+            <button class="btn-editar" onclick="event.stopPropagation(); mostrarFormularioEdicion('${contador.id}')">✎ Editar</button>
+          </li>
+        `;
+      });
+    }
+
+    //Función para mostrar contadores
+    function mostrarPagina(nombre) {
+      const paginas = document.querySelectorAll('.pagina');
+      paginas.forEach(function (pagina) {
+        pagina.classList.add('oculta');
+      });
+
+      const paginaActiva = document.getElementById(nombre);
+      paginaActiva.classList.remove('oculta');
+      if (nombre === 'inicio') {
+        renderizarInicio();
+      }
+    }
+
+    //Seleccionar contador y mostrar su panel de clientes
+    let contadorSeleccionadoId = null;
+
+    function seleccionarContador(id) {
+      contadorSeleccionadoId = id;
+      renderizarPanelClientes();
+      document.getElementById('panel-clientes').classList.remove('oculta');
+    }
+
+    function renderizarPanelClientes() {
+      const contador = contadores.find(function (c) {
+        return c.id === contadorSeleccionadoId;
+      });
+
+      let clientesHTML = '';
+      contador.clientes.forEach(function (cliente) {
+        clientesHTML += `
+          <li class="cliente-item" onclick="verCliente('${contador.id}', '${cliente.id}')">
+          <div class="cliente-info">
+            <div class="cliente-nombre">${cliente.nombre}</div>
+            <div class="cliente-dato">RFC: ${cliente.rfc}</div>
+            <div class="cliente-dato">Régimen fiscal: ${cliente.regimenFiscal}</div>
+            <div class="cliente-dato">Número patronal IMSS: ${cliente.numeroPatronalIMSS}</div>
+          </div>
+          <button class="btn-editar" onclick="event.stopPropagation(); mostrarFormularioClienteEdicion('${cliente.id}')">✎ Editar</button>
+        </li>
+      `;
+    });
+
+      document.getElementById('panel-clientes').innerHTML = `
+        <div class="panel-encabezado">
+          <h2>${contador.nombre}</h2>
+          <button class="btn-agregar-cliente" onclick="mostrarFormularioCliente()">+ Agregar cliente</button>
+        </div>
+
+        <div id="formulario-cliente" class="formulario-cliente oculta">
+          <label class="campo-formulario">
+            <span>Nombre completo</span>
+            <input type="text" id="input-cliente-nombre">
+          </label>
+        <label class="campo-formulario">
+          <span>RFC</span>
+          <input type="text" id="input-cliente-rfc">
+        </label>
+        <label class="campo-formulario">
+          <span>Régimen fiscal</span>
+          <input type="text" id="input-cliente-regimen">
+        </label>
+        <label class="campo-formulario">
+          <span>Número patronal del IMSS</span>
+          <input type="text" id="input-cliente-imss">
+        </label>
+        <div class="formulario-cliente-botones">
+          <button class="btn-guardar" onclick="guardarCliente()">Guardar</button>
+          <button class="btn-cancelar" onclick="ocultarFormularioCliente()">Cancelar</button>
+          <button class="btn-eliminar oculta" id="btn-eliminar-cliente" onclick="eliminarCliente()">Eliminar</button>
+        </div>
+      </div>
+
+        <ul class="lista-clientes-panel">
+          ${clientesHTML || '<p class="sin-clientes">Este contador todavía no tiene clientes.</p>'}
+        </ul>
+      `;
+    }
+    
+    //Guardar y cancelar formulario clientes
+    let clienteEditandoId = null;
+
+    function mostrarFormularioCliente() {
+      clienteEditandoId = null;
+      document.getElementById('input-cliente-nombre').value = '';
+      document.getElementById('input-cliente-rfc').value = '';
+      document.getElementById('input-cliente-regimen').value = '';
+      document.getElementById('input-cliente-imss').value = '';
+      document.getElementById('btn-eliminar-cliente').classList.add('oculta');
+      document.getElementById('formulario-cliente').classList.remove('oculta');
+    }
+
+    function mostrarFormularioClienteEdicion(clienteId) {
+      const contador = contadores.find(function (c) {
+        return c.id === contadorSeleccionadoId;
+      });
+
+      const cliente = contador.clientes.find(function (cl) {
+        return cl.id === clienteId;
+      });
+
+      clienteEditandoId = clienteId;
+      document.getElementById('input-cliente-nombre').value = cliente.nombre;
+      document.getElementById('input-cliente-rfc').value = cliente.rfc;
+      document.getElementById('input-cliente-regimen').value = cliente.regimenFiscal;
+      document.getElementById('input-cliente-imss').value = cliente.numeroPatronalIMSS;
+      document.getElementById('btn-eliminar-cliente').classList.remove('oculta');
+      document.getElementById('formulario-cliente').classList.remove('oculta');
+    }
+
+    function ocultarFormularioCliente() {
+      document.getElementById('formulario-cliente').classList.add('oculta');
+      clienteEditandoId = null;
+    }
+
+    function guardarCliente() {
+      const nombre = document.getElementById('input-cliente-nombre').value.trim();
+      const rfc = document.getElementById('input-cliente-rfc').value.trim();
+      const regimen = document.getElementById('input-cliente-regimen').value.trim();
+      const imss = document.getElementById('input-cliente-imss').value.trim();
+
+      if (nombre === '') {
+        mostrarAviso('Escribe el nombre completo del cliente.', 'input-cliente-nombre');
+        return;
+      }
+
+      const contador = contadores.find(function (c) {
+        return c.id === contadorSeleccionadoId;
+      });
+
+      if (clienteEditandoId === null) {
+        contador.clientes.push({
+          id: 'cl' + Date.now(),
+          nombre: nombre,
+          rfc: rfc,
+          regimenFiscal: regimen,
+          numeroPatronalIMSS: imss,
+          anios: [],
+          registros: {}
+        });
+      } else {
+        const cliente = contador.clientes.find(function (cl) {
+          return cl.id === clienteEditandoId;
+        });
+        cliente.nombre = nombre;
+        cliente.rfc = rfc;
+        cliente.regimenFiscal = regimen;
+        cliente.numeroPatronalIMSS = imss;
+      }
+
+      renderizarPanelClientes();
+    }
+
+    function eliminarCliente() {
+      mostrarConfirmacion('¿Está seguro de eliminar a este cliente?', function () {
+        const contador = contadores.find(function (c) {
+          return c.id === contadorSeleccionadoId;
+        });
+
+        const indice = contador.clientes.findIndex(function (cl) {
+          return cl.id === clienteEditandoId;
+        });
+
+        contador.clientes.splice(indice, 1);
+
+        renderizarPanelClientes();
+        ocultarFormularioCliente();
+      });
+    }
+    
+    // Función para ver dentro del cliente
+    let clienteViendoId = null;
+    let anioEditando = null;
+    let anioSeleccionado = null;
+
+    function seleccionarAnio(anio) {
+      anioSeleccionado = anio;
+      anioEditando = null;
+      renderizarFichaCliente();
+    }
+
+    function construirTablaAnio() {
+      const cliente = obtenerClienteViendo();
+
+      let encabezados = '<th>Mes</th>';
+      COLUMNAS_IMPUESTOS.forEach(function (columna) {
+        encabezados += `<th>${columna}</th>`;
+      });
+
+      let filas = '';
+      MESES.forEach(function (mes, indiceMes) {
+        let celdas = '';
+        COLUMNAS_IMPUESTOS.forEach(function (columna, indiceCol) {
+          celdas += `<td class="celda">${construirCelda(cliente, indiceMes, indiceCol)}</td>`;
+        });
+        filas += `<tr><th class="mes">${mes}</th>${celdas}</tr>`;
+      });
+
+      return `
+        <table class="tabla-anio">
+          <thead><tr>${encabezados}</tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      `;
+    }
+
+    // Un registro en blanco: es la forma que tiene toda celda
+    function registroVacio() {
+      return { pagado: false, noAplica: false, monto: '', fechaLimite: '', fechaPago: '', tipo: '' };
+    }
+
+    // Solo LEE: devuelve el registro si existe, o uno vacío temporal (sin guardarlo)
+    function obtenerRegistro(cliente, mes, col) {
+      const clave = anioSeleccionado + '-' + mes + '-' + col;
+      return cliente.registros[clave] || registroVacio();
+    }
+
+    // LEE o CREA: se usa solo cuando el usuario realmente modifica una celda
+    function obtenerOCrearRegistro(cliente, mes, col) {
+      const clave = anioSeleccionado + '-' + mes + '-' + col;
+
+      if (!cliente.registros[clave]) {
+        cliente.registros[clave] = registroVacio();
+      }
+      return cliente.registros[clave];
+    }
+
+    // Si un registro quedó igual que uno vacío, se elimina
+    function quitarRegistroSiVacio(cliente, mes, col) {
+      const clave = anioSeleccionado + '-' + mes + '-' + col;
+      const registro = cliente.registros[clave];
+
+      if (registro && !registro.pagado && !registro.noAplica &&
+          registro.monto === '' && registro.fechaLimite === '' &&
+          registro.fechaPago === '' && registro.tipo === '') {
+        delete cliente.registros[clave];
+      }
+    }
+
+    function formatearFecha(fecha) {
+      const partes = fecha.split('-');
+      return partes[2] + '/' + partes[1] + '/' + partes[0];
+    }
+
+    function alternarPagado(mes, col) {
+      const cliente = obtenerClienteViendo();
+      const registro = obtenerOCrearRegistro(cliente, mes, col);
+      registro.pagado = !registro.pagado;
+      registro.fechaPago = registro.pagado ? fechaHoy() : '';
+      quitarRegistroSiVacio(cliente, mes, col);
+      renderizarFichaConservandoScroll();
+    }
+
+    function alternarNoAplica(mes, col) {
+      const cliente = obtenerClienteViendo();
+      const registro = obtenerOCrearRegistro(cliente, mes, col);
+      registro.noAplica = !registro.noAplica;
+
+      if (registro.noAplica) {
+        registro.pagado = false;
+        registro.monto = '';
+        registro.fechaLimite = '';
+        registro.fechaPago = '';
+        registro.tipo = '';
+      }
+      quitarRegistroSiVacio(cliente, mes, col);
+      renderizarFichaConservandoScroll();
+    }
+
+     // Fecha de hoy como 'AAAA-MM-DD', con la hora local de la computadora
+     function fechaHoy() {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dia = String(hoy.getDate()).padStart(2, '0');
+      return anio + '-' + mes + '-' + dia;
+    }
+
+    function construirCelda(cliente, mes, col) {
+      const registro = obtenerRegistro(cliente, mes, col);
+
+      if (registro.noAplica) {
+        return `
+          <div class="celda-na">
+            <span>No aplica</span>
+            <button class="btn-celda" title="Quitar No aplica" onclick="alternarNoAplica(${mes}, ${col})">✕</button>
+          </div>
+        `;
+      }
+
+      const tieneDetalle = registro.monto !== '' || registro.fechaLimite !== '' || registro.tipo !== '';
+
+      const lineas = [];
+      const montoYTipo = [];
+      if (registro.monto !== '') {
+        montoYTipo.push(Number(registro.monto).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }));
+      }
+      if (registro.tipo !== '') {
+        montoYTipo.push(registro.tipo);
+      }
+      if (montoYTipo.length > 0) {
+        lineas.push(montoYTipo.join(' · '));
+      }
+      if (registro.fechaLimite !== '') {
+        lineas.push('Vence: ' + formatearFecha(registro.fechaLimite));
+      }
+      if (registro.fechaPago !== '') {
+        lineas.push('Pagó: ' + formatearFecha(registro.fechaPago));
+      }
+
+      let resumen = '';
+      if (lineas.length > 0) {
+        resumen = `<div class="celda-resumen">${lineas.join('<br>')}</div>`;
+      }
+
+      return `
+        <div class="celda-botones">
+          <button class="btn-celda${registro.pagado ? ' activo' : ''}" title="Pagado" onclick="alternarPagado(${mes}, ${col})">✓</button>
+          <button class="btn-celda${tieneDetalle ? ' activo' : ''}" title="Detalle del pago" onclick="abrirDetalleCelda(${mes}, ${col})">✎</button>
+          <button class="btn-celda" title="No aplica" onclick="alternarNoAplica(${mes}, ${col})">N/A</button>
+        </div>
+        ${resumen}
+      `;
+    }
+
+    function obtenerClienteViendo() {
+      const contador = contadores.find(function (c) {
+        return c.id === contadorSeleccionadoId;
+      });
+      return contador.clientes.find(function (cl) {
+        return cl.id === clienteViendoId;
+      });
+    }
+
+    function verCliente(contadorId, clienteId) {
+      clienteViendoId = clienteId;
+      anioEditando = null;
+      anioSeleccionado = null;
+      renderizarFichaCliente();
+      mostrarPagina('detalle');
+    }
+
+    function renderizarFichaCliente() {
+      const cliente = obtenerClienteViendo();
+
+      let aniosHTML = '';
+      cliente.anios.forEach(function (anio) {
+        let acciones = '';
+
+        if (anio === anioEditando) {
+          acciones = `
+            <div class="anio-acciones">
+              <button class="btn-eliminar" onclick="event.stopPropagation(); eliminarAnio(${anio})">Eliminar</button>
+              <button class="btn-cancelar" onclick="event.stopPropagation(); cancelarEdicionAnio()">Cancelar</button>
+            </div>
+          `;
+        } else {
+          acciones = `<button class="btn-editar" onclick="event.stopPropagation(); editarAnio(${anio})">✎ Editar</button>`;
+        }
+
+        const claseSeleccionado = anio === anioSeleccionado ? ' seleccionado' : '';
+
+        aniosHTML += `
+          <li class="anio-item${claseSeleccionado}" onclick="seleccionarAnio(${anio})">
+            <div class="info"><h2>${anio}</h2></div>
+            ${acciones}
+          </li>
+        `;
+      });
+      
+      let panelAnioHTML = '';
+      if (anioSeleccionado !== null) {
+        panelAnioHTML = `
+          <div class="panel-anio">
+            <div class="panel-encabezado">
+              <h2>Año ${anioSeleccionado}</h2>
+              <button class="btn-exportar" onclick="exportarAnioExcel()">⭳ Exportar a Excel</button>
+            </div>
+            ${construirTablaAnio()}
+          </div>
+        `;
+      }
+
+      document.getElementById('detalle-contenido').innerHTML = `
+        <div class="encabezado-contadores">
+          <div>
+            <h1>${cliente.nombre}</h1>
+            <p class="cliente-dato">RFC: ${cliente.rfc}</p>
+          </div>
+          <button class="btn-agregar" onclick="mostrarSelectorAnio()">+ Agregar año</button>
+        </div>
+
+        <div id="selector-anio" class="selector-anio oculta">
+          <label class="campo-formulario">
+            <span>Año</span>
+            <select id="select-anio"></select>
+          </label>
+          <div class="selector-anio-botones">
+            <button class="btn-guardar" onclick="agregarAnio()">Agregar</button>
+            <button class="btn-cancelar" onclick="ocultarSelectorAnio()">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="anios-layout">
+          <ul class="lista-anios">
+            ${aniosHTML || '<li class="sin-clientes">Este cliente todavía no tiene años agregados.</li>'}
+          </ul>
+          ${panelAnioHTML}
+        </div>
+      `;
+    }
+    
+    function renderizarFichaConservandoScroll() {
+      const panel = document.querySelector('.panel-anio');
+      const lista = document.querySelector('.lista-anios');
+
+      const panelTop = panel ? panel.scrollTop : 0;
+      const panelLeft = panel ? panel.scrollLeft : 0;
+      const listaTop = lista ? lista.scrollTop : 0;
+
+      renderizarFichaCliente();
+
+      const panelNuevo = document.querySelector('.panel-anio');
+      const listaNueva = document.querySelector('.lista-anios');
+
+      if (panelNuevo) {
+        panelNuevo.scrollTop = panelTop;
+        panelNuevo.scrollLeft = panelLeft;
+      }
+      if (listaNueva) {
+        listaNueva.scrollTop = listaTop;
+      }
+    }
+
+    // Agregar y editar año
+    function opcionesAnios(cliente) {
+      const inicio = 2026;
+      const fin = new Date().getFullYear() + 24;
+      let opciones = '';
+
+      for (let anio = inicio; anio <= fin; anio++) {
+        if (!cliente.anios.includes(anio)) {
+          opciones += `<option value="${anio}">${anio}</option>`;
+        }
+      }
+      return opciones;
+    }
+
+    function mostrarSelectorAnio() {
+      const cliente = obtenerClienteViendo();
+      const select = document.getElementById('select-anio');
+      select.innerHTML = opcionesAnios(cliente);
+
+      if (select.options.length === 0) {
+        mostrarAviso('Ya se agregaron todos los años disponibles.');
+        return;
+      }
+      document.getElementById('selector-anio').classList.remove('oculta');
+    }
+
+    function ocultarSelectorAnio() {
+      document.getElementById('selector-anio').classList.add('oculta');
+    }
+
+    function agregarAnio() {
+      const cliente = obtenerClienteViendo();
+      const anio = Number(document.getElementById('select-anio').value);
+
+      cliente.anios.push(anio);
+      cliente.anios.sort(function (a, b) {
+        return a - b;
+      });
+
+      renderizarFichaCliente();
+    }
+
+    function editarAnio(anio) {
+      anioEditando = anio;
+      renderizarFichaCliente();
+    }
+
+    function cancelarEdicionAnio() {
+      anioEditando = null;
+      renderizarFichaCliente();
+    }
+
+    function eliminarAnio(anio) {
+      mostrarConfirmacion('¿Está seguro de eliminar el año ' + anio + '?', function () {
+        const cliente = obtenerClienteViendo();
+        const indice = cliente.anios.indexOf(anio);
+
+        cliente.anios.splice(indice, 1);
+
+        Object.keys(cliente.registros).forEach(function (clave) {
+          if (clave.startsWith(anio + '-')) {
+            delete cliente.registros[clave];
+          }
+        });
+        anioEditando = null;
+        if (anio === anioSeleccionado) {
+          anioSeleccionado = null;
+        }
+        renderizarFichaCliente();
+      });
+    }
+    //Al recargar la página y/o seleccionar contadores, se oculta el panel
+    function volverAContadores() {
+      contadorSeleccionadoId = null;
+      document.getElementById('panel-clientes').classList.add('oculta');
+      mostrarPagina('contadores');
+    }
+
+    //Lógica de la ventana
+    let celdaEditando = null;
+
+    function abrirDetalleCelda(mes, col) {
+      celdaEditando = { mes: mes, col: col };
+      const registro = obtenerRegistro(obtenerClienteViendo(), mes, col);
+
+      document.getElementById('detalle-pago-titulo').textContent =
+        COLUMNAS_IMPUESTOS[col] + ' · ' + MESES[mes] + ' ' + anioSeleccionado;
+      document.getElementById('input-monto').value = registro.monto;
+      document.getElementById('input-fecha-limite').value = registro.fechaLimite;
+      document.getElementById('select-tipo').value = registro.tipo;
+      document.getElementById('input-fecha-pago').value = registro.fechaPago;
+
+      // La fecha de pago solo se muestra si la celda está marcada como pagada
+      const campoPago = document.getElementById('campo-fecha-pago');
+      if (registro.pagado) {
+        campoPago.classList.remove('oculta');
+      } else {
+        campoPago.classList.add('oculta');
+      }
+
+      document.getElementById('modal-detalle-pago').classList.remove('oculta');
+    }
+
+    function cerrarDetalleCelda() {
+      document.getElementById('modal-detalle-pago').classList.add('oculta');
+      celdaEditando = null;
+    }
+
+    function guardarDetalleCelda() {
+      const cliente = obtenerClienteViendo();
+      const mes = celdaEditando.mes;
+      const col = celdaEditando.col;
+      const registro = obtenerOCrearRegistro(cliente, mes, col);
+
+      registro.monto = document.getElementById('input-monto').value;
+      registro.fechaLimite = document.getElementById('input-fecha-limite').value;
+      registro.tipo = document.getElementById('select-tipo').value;
+
+      if (registro.pagado) {
+        registro.fechaPago = document.getElementById('input-fecha-pago').value;
+      }
+
+      quitarRegistroSiVacio(cliente, mes, col);
+      cerrarDetalleCelda();
+      renderizarFichaConservandoScroll();
+    }
+
+    function limpiarDetalleCelda() {
+      const cliente = obtenerClienteViendo();
+      const mes = celdaEditando.mes;
+      const col = celdaEditando.col;
+      const registro = obtenerRegistro(cliente, mes, col);
+
+      registro.monto = '';
+      registro.fechaLimite = '';
+      registro.tipo = '';
+
+      quitarRegistroSiVacio(cliente, mes, col);
+      cerrarDetalleCelda();
+      renderizarFichaConservandoScroll();
+    }
+
+    // función para poder exportar a excelf
+    // Devuelve el texto que va en una celda del Excel.
+    // Lee directo de los datos: NO crea registros vacíos.
+    function textoCeldaExcel(cliente, mes, col) {
+      const registro = cliente.registros[anioSeleccionado + '-' + mes + '-' + col];
+
+      if (!registro) {
+        return '';
+      }
+      if (registro.noAplica) {
+        return 'No aplica';
+      }
+
+      const lineas = [];
+      if (registro.pagado) {
+        lineas.push('Pagado');
+      }
+      if (registro.monto !== '') {
+        lineas.push(Number(registro.monto).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }));
+      }
+      if (registro.tipo !== '') {
+        lineas.push(registro.tipo);
+      }
+      if (registro.fechaLimite !== '') {
+        lineas.push('Vence: ' + formatearFecha(registro.fechaLimite));
+      }
+      if (registro.fechaPago !== '') {
+        lineas.push('Pagó: ' + formatearFecha(registro.fechaPago));
+      }
+      return lineas.join('\n');
+    }
+
+    async function exportarAnioExcel() {
+      const cliente = obtenerClienteViendo();
+      const libro = new ExcelJS.Workbook();
+      const hoja = libro.addWorksheet('Año ' + anioSeleccionado);
+
+      const borde = { style: 'thin', color: { argb: 'FFD9DDD9' } };
+      const bordes = { top: borde, left: borde, bottom: borde, right: borde };
+
+      // Título (fila 1)
+      hoja.mergeCells('A1:E1');
+      const titulo = hoja.getCell('A1');
+      titulo.value = cliente.nombre + '  ·  RFC: ' + cliente.rfc + '  ·  Año ' + anioSeleccionado;
+      titulo.font = { bold: true, size: 14 };
+
+      // Encabezados (fila 3), igual que la cuadrícula
+      const encabezados = ['Mes'].concat(COLUMNAS_IMPUESTOS);
+      encabezados.forEach(function (texto, i) {
+        const celda = hoja.getRow(3).getCell(i + 1);
+        celda.value = texto;
+        celda.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        celda.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B4332' } };
+        celda.alignment = { horizontal: 'center', vertical: 'middle' };
+        celda.border = bordes;
+      });
+
+      // Los 12 meses (filas 4 a 15), llenos o vacíos
+      MESES.forEach(function (mes, indiceMes) {
+        const fila = hoja.getRow(4 + indiceMes);
+        fila.height = 96;
+
+        const celdaMes = fila.getCell(1);
+        celdaMes.value = mes;
+        celdaMes.font = { bold: true };
+        celdaMes.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F8F6' } };
+        celdaMes.alignment = { vertical: 'middle' };
+        celdaMes.border = bordes;
+
+        COLUMNAS_IMPUESTOS.forEach(function (columna, indiceCol) {
+          const celda = fila.getCell(indiceCol + 2);
+          celda.value = textoCeldaExcel(cliente, indiceMes, indiceCol);
+          celda.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          celda.border = bordes;
+        });
+      });
+
+      // Anchos de columna
+      hoja.getColumn(1).width = 16;
+      for (let c = 2; c <= 5; c++) {
+        hoja.getColumn(c).width = 26;
+      }
+
+      // Generar el archivo y descargarlo
+      const nombreLimpio = cliente.nombre.replace(/[\\/:*?"<>|]/g, '');
+      const nombreArchivo = nombreLimpio + '_' + anioSeleccionado + '.xlsx';
+
+      const buffer = await libro.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = nombreArchivo;
+      enlace.click();
+
+      setTimeout(function () {
+        URL.revokeObjectURL(enlace.href);
+      }, 1000);
+    }
+
+    // ---------- Inicio: pagos pendientes y pagados ----------
+
+    // Convierte 'AAAA-MM-DD' en una fecha local (sin desfase de zona horaria)
+    function fechaDesdeTexto(texto) {
+      const partes = texto.split('-');
+      return new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+    }
+
+    // Días entre dos fechas 'AAAA-MM-DD'. Positivo si "hasta" es posterior a "desde"
+    function diasEntre(desde, hasta) {
+      const msPorDia = 1000 * 60 * 60 * 24;
+      return Math.round((fechaDesdeTexto(hasta) - fechaDesdeTexto(desde)) / msPorDia);
+    }
+
+    // Junta los pagos de un mismo cliente en un solo grupo, con su total
+    function agruparPorCliente(items) {
+      const grupos = [];
+
+      items.forEach(function (item) {
+        let grupo = grupos.find(function (g) {
+          return g.clienteId === item.clienteId;
+        });
+
+        if (!grupo) {
+          grupo = {
+            clienteId: item.clienteId,
+            nombre: item.clienteNombre,
+            contadorNombre: item.contadorNombre,
+            total: 0,
+            items: []
+          };
+          grupos.push(grupo);
+        }
+
+        grupo.items.push(item);
+        grupo.total += item.monto;
+      });
+
+      return grupos;
+    }
+
+    // Recorre todos los contadores y clientes, y reparte los pagos en pendientes y pagados
+    function recolectarPagos() {
+      const hoy = fechaHoy();
+      const pendientes = [];
+      const pagados = [];
+
+      contadores.forEach(function (contador) {
+        contador.clientes.forEach(function (cliente) {
+          Object.keys(cliente.registros).forEach(function (clave) {
+            const registro = cliente.registros[clave];
+
+            // Solo cuentan las celdas con monto, y nunca las "No aplica"
+            if (registro.noAplica || registro.monto === '') {
+              return;
+            }
+
+            const partes = clave.split('-');
+            const item = {
+              clienteId: cliente.id,
+              clienteNombre: cliente.nombre,
+              contadorNombre: contador.nombre,
+              anio: Number(partes[0]),
+              mes: Number(partes[1]),
+              servicio: COLUMNAS_IMPUESTOS[Number(partes[2])],
+              monto: Number(registro.monto),
+              tipo: registro.tipo,
+              fechaLimite: registro.fechaLimite,
+              fechaPago: registro.fechaPago
+            };
+
+            if (registro.pagado) {
+              item.retraso = (item.fechaLimite !== '' && item.fechaPago !== '')
+                ? diasEntre(item.fechaLimite, item.fechaPago)
+                : null;
+              pagados.push(item);
+            } else {
+              item.dias = item.fechaLimite !== ''
+                ? diasEntre(hoy, item.fechaLimite)
+                : null;
+              pendientes.push(item);
+            }
+          });
+        });
+      });
+
+      // Pendientes: lo más urgente primero (los que no tienen fecha límite, al final)
+      pendientes.sort(function (a, b) {
+        if (a.fechaLimite === b.fechaLimite) return 0;
+        if (a.fechaLimite === '') return 1;
+        if (b.fechaLimite === '') return -1;
+        return a.fechaLimite.localeCompare(b.fechaLimite);
+      });
+
+      // Pagados: lo más reciente primero
+      pagados.sort(function (a, b) {
+        return b.fechaPago.localeCompare(a.fechaPago);
+      });
+
+      return {
+        pendientes: agruparPorCliente(pendientes),
+        pagados: agruparPorCliente(pagados)
+      };
+    }
+
+    // Quita acentos y pasa a minúsculas, para que el buscador no distinga entre ellos
+    function normalizarTexto(texto) {
+      return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    // Deja solo los grupos cuyo nombre contiene lo que se escribió en el buscador
+    function filtrarGrupos(grupos, textoBuscado) {
+      const buscado = normalizarTexto(textoBuscado.trim());
+
+      return grupos.filter(function (grupo) {
+        return normalizarTexto(grupo.nombre).includes(buscado);
+      });
+    }
+
+    function formatearMoneda(valor) {
+      return Number(valor).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+    }
+
+    function textoDias(cantidad) {
+      return cantidad + (cantidad === 1 ? ' día' : ' días');
+    }
+
+    // Etiqueta de un pago pendiente: cuánto falta o cuánto lleva de retraso
+    function estadoPendiente(item) {
+      if (item.dias === null) {
+        return '<span class="pago-estado">Sin fecha límite</span>';
+      }
+      if (item.dias < 0) {
+        return `<span class="pago-estado retraso">${textoDias(-item.dias)} de retraso</span>`;
+      }
+      if (item.dias === 0) {
+        return '<span class="pago-estado">Vence hoy</span>';
+      }
+      return `<span class="pago-estado">Faltan ${textoDias(item.dias)}</span>`;
+    }
+
+    // Etiqueta de un pago realizado: siempre verde, el texto dice si hubo retraso
+    function estadoPagado(item) {
+      if (item.retraso === null) {
+        const motivo = item.fechaLimite === '' ? 'Sin fecha límite' : 'Sin fecha de pago';
+        return `<span class="pago-estado">${motivo}</span>`;
+      }
+      if (item.retraso > 0) {
+        return `<span class="pago-estado pagado">Pagó con ${textoDias(item.retraso)} de retraso</span>`;
+      }
+      return '<span class="pago-estado pagado">Pagado a tiempo</span>';
+    }
+
+    // Arma la tarjeta de un cliente con todas sus líneas
+    function construirGrupoHTML(grupo, esPagado) {
+      let itemsHTML = '';
+
+      grupo.items.forEach(function (item) {
+        const detalle = [formatearMoneda(item.monto)];
+
+        if (item.tipo !== '') {
+          detalle.push(item.tipo);
+        }
+        if (esPagado) {
+          if (item.fechaPago !== '') {
+            detalle.push('Pagado el ' + formatearFecha(item.fechaPago));
+          }
+        } else if (item.fechaLimite !== '') {
+          detalle.push('Vence el ' + formatearFecha(item.fechaLimite));
+        }
+
+        itemsHTML += `
+          <li class="pago-item">
+            <div class="pago-info">
+              <div class="pago-servicio">${item.servicio} · ${MESES[item.mes]} ${item.anio}</div>
+              <div class="pago-detalle">${detalle.join(' · ')}</div>
+            </div>
+            ${esPagado ? estadoPagado(item) : estadoPendiente(item)}
+          </li>
+        `;
+      });
+
+      return `
+        <div class="grupo-pago">
+          <div class="grupo-encabezado">
+            <div class="grupo-nombre">${grupo.nombre}</div>
+            <div class="grupo-total">${esPagado ? 'Pagado: ' : 'Debe: '}${formatearMoneda(grupo.total)}</div>
+          </div>
+          <ul class="grupo-items">${itemsHTML}</ul>
+        </div>
+      `;
+    }
+
+    // Escribe las tarjetas dentro de una de las dos listas
+    function pintarLista(idLista, grupos, esPagado, textoBuscado) {
+      const lista = document.getElementById(idLista);
+
+      if (grupos.length === 0) {
+        let mensaje = esPagado ? 'Aún no hay pagos realizados.' : 'No hay pagos pendientes.';
+        if (textoBuscado.trim() !== '') {
+          mensaje = 'No se encontró ningún cliente.';
+        }
+        lista.innerHTML = `<p class="sin-clientes">${mensaje}</p>`;
+        return;
+      }
+
+      let html = '';
+      grupos.forEach(function (grupo) {
+        html += construirGrupoHTML(grupo, esPagado);
+      });
+      lista.innerHTML = html;
+    }
+
+    function renderizarInicio() {
+      const pagos = recolectarPagos();
+      const buscadoPendientes = document.getElementById('buscar-pendientes').value;
+      const buscadoPagados = document.getElementById('buscar-pagados').value;
+
+      pintarLista('lista-pendientes', filtrarGrupos(pagos.pendientes, buscadoPendientes), false, buscadoPendientes);
+      pintarLista('lista-pagados', filtrarGrupos(pagos.pagados, buscadoPagados), true, buscadoPagados);
+    }
+
+    renderizarInicio();
+  </script>
+</body>
+
+</html>
